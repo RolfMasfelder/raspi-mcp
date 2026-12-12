@@ -18,7 +18,7 @@ import sys
 from typing import Any
 
 import uvicorn
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import ToolAnnotations
 from pydantic import Field
@@ -32,12 +32,13 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(messag
 # Level is overridden in main() based on RASPI_MCP_LOG_LEVEL / --log-level.
 logger = logging.getLogger(__name__)
 
+mcp = MCPServer("raspi-mcp")
+
 # DNS rebinding protection is disabled because requests arrive with the Pi's
 # hostname (e.g. pi1:8080) and we already enforce auth via Bearer token.
-mcp = FastMCP(
-    "raspi-mcp",
-    transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False),
-)
+# mcp 2.x moved transport_security from the server constructor to the
+# per-app factories (streamable_http_app / sse_app) — see main().
+_TRANSPORT_SECURITY = TransportSecuritySettings(enable_dns_rebinding_protection=False)
 
 
 # ---------------------------------------------------------------------------
@@ -263,9 +264,9 @@ def main() -> None:
         args.transport, args.host, args.port, args.log_level,
     )
     inner = (
-        mcp.streamable_http_app()
+        mcp.streamable_http_app(transport_security=_TRANSPORT_SECURITY)
         if args.transport == "streamable-http"
-        else mcp.sse_app()
+        else mcp.sse_app(transport_security=_TRANSPORT_SECURITY)
     )
     app = _BearerTokenMiddleware(inner, api_key=api_key)
     uvicorn.run(app, host=args.host, port=args.port, log_level=args.log_level)
