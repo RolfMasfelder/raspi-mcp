@@ -6,6 +6,10 @@
 
 MCP server for Raspberry Pi GPIO/LED control and DS18B20 temperature sensors.
 
+Built on **MCP Python SDK 2.x** (`mcp>=1.0` declared, pinned to 2.3.0 in the
+lockfiles — SDK 2 replaced `FastMCP` with `MCPServer`; see
+[SDK v1 → v2 migration](#sdk-v1--v2-migration)).
+
 Exposes GPIO-connected LEDs and DS18B20 1-Wire temperature sensors as
 [MCP tools](https://modelcontextprotocol.io/) over HTTP (Streamable HTTP transport).
 Authentication is enforced via a Bearer token on all HTTP transports.
@@ -16,7 +20,7 @@ Authentication is enforced via a Bearer token on all HTTP transports.
 git clone https://github.com/RolfMasfelder/raspi-mcp.git
 cd raspi-mcp
 pip install -r requirements-dev.txt
-pytest                               # 29 tests — no hardware needed
+pytest                               # 6 tests, no hardware needed
 python server.py --transport stdio   # stdio mode, no token required
 ```
 
@@ -342,6 +346,30 @@ Replace `<your-token>` with the value from `/etc/raspi-mcp.env`.
 ### stdio transport (local dev / Scenario B)
 
 No `Authorization` header is needed. See [Scenario B3](#b3--run-the-server-locally-stdio-no-auth).
+
+---
+
+## SDK v1 → v2 migration
+
+Since SDK 2.x the server code uses the new `MCPServer` entry point instead of
+`FastMCP` (which was removed from `mcp.server.fastmcp` in 2.x):
+
+| Concern | SDK 1.x (`FastMCP`) | SDK 2.x (`MCPServer`) |
+|---|---|---|
+| Import | `from mcp.server.fastmcp import FastMCP` | `from mcp.server.mcpserver import MCPServer` |
+| Transport security | constructor kwarg | per-app factories: `streamable_http_app(transport_security=…)` / `sse_app(transport_security=…)` in `main()` |
+| HTTP client dep | `httpx` | `httpx2` (renamed package) |
+| Server factory calls | `streamable_http_app()` (unchanged path) | same — `streamable_http_app()`, `sse_app()`, `stdio` unchanged |
+
+**Gotchas when migrating or adding deps:**
+
+- `httpx` → `httpx2`: mcp 2.x pulls in `httpx2`, not `httpx`. Anything importing
+  `httpx` directly (e.g. tests using the ASGI transport) must declare `httpx>=0.28`
+  as an explicit (dev) dependency — otherwise CI fails only at test collection.
+- `pip install -r requirements.txt` silently overrides a previously installed
+  `mcp==X` pin — check `pip list` after lock changes before testing.
+- The `transport_security` settings object (`TransportSecuritySettings`) is passed
+  to the app factories, not to the `MCPServer` constructor.
 
 ---
 
