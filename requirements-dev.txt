@@ -149,7 +149,7 @@ typing-inspection==0.4.5
     # via
     #   mcp
     #   pydantic
-uvicorn==0.56.0
+uvicorn==0.57.0
     # via mcp
 virtualenv==21.17.4
     # via pre-commit

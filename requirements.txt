@@ -25,4 +25,4 @@ starlette==1.10.0         # via mcp, sse-starlette
 truststore==0.10.5        # via httpcore2, httpx2
 typing-extensions==4.16.0  # via anyio, mcp, mcp-types, opentelemetry-api, pydantic, pydantic-core, typing-inspection
 typing-inspection==0.4.5  # via mcp, pydantic
-uvicorn==0.56.0           # via mcp
+uvicorn==0.57.0           # via mcp
