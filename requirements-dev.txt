@@ -81,7 +81,7 @@ packaging==26.4
     #   wheel
 pip-tools==7.7.0
     # via raspi-mcp (pyproject.toml)
-platformdirs==4.14.10
+platformdirs==4.15.1
     # via virtualenv
 pluggy==1.7.0
     # via pytest
