@@ -151,7 +151,7 @@ typing-inspection==0.4.5
     #   pydantic
 uvicorn==0.57.0
     # via mcp
-virtualenv==21.17.4
+virtualenv==21.19.0
     # via pre-commit
 wheel==0.48.0
     # via pip-tools
